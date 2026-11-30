@@ -59,7 +59,7 @@ export function validateConsultation(body: unknown, today = argentinaToday()): C
   };
   if (!/^[a-f0-9-]{36}$/i.test(idempotencyKey)) throw new Error("Actualizá la página e intentá nuevamente.");
   if (name.length < 3 || name.length > 120 || name.split(/\s+/).length < 2 || /[\r\n\x00-\x1f]/.test(name)) throw new Error("Ingresá tu nombre y apellido.");
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Revisá tu correo electrónico.");
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("Revisá tu correo electrónico.");
   if (!/^[+\d\s().-]+$/.test(rawPhone) || !/^\+[1-9]\d{9,14}$/.test(whatsapp)) throw new Error("Ingresá un WhatsApp válido con código de área.");
   if (!Object.hasOwn(gameChoices, comboId) || !gameChoices[comboId].includes(games)) throw new Error("Elegí los juegos de tu combo.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !Number.isFinite(Date.parse(`${eventDate}T12:00:00Z`)) || new Date(`${eventDate}T12:00:00Z`).toISOString().slice(0, 10) !== eventDate || eventDate < today) throw new Error("Elegí una fecha válida, desde hoy en adelante.");

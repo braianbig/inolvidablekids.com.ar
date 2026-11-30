@@ -71,13 +71,13 @@ test("consultations survive Sheets errors; retries preserve a single row and man
     assert.throws(() => validateConsultation({ ...input, games: "Not a game" }, "2026-01-01"));
     assert.throws(() => validateConsultation({ ...input, name: "" }, "2026-01-01"), /nombre y apellido/);
     assert.throws(() => validateConsultation({ ...input, name: "Ana" }, "2026-01-01"), /nombre y apellido/);
-    assert.throws(() => validateConsultation({ ...input, email: "" }, "2026-01-01"), /correo/);
+    assert.equal(validateConsultation({ ...input, email: " " }, "2026-01-01").email, "");
     assert.throws(() => validateConsultation({ ...input, email: "nombre@" }, "2026-01-01"), /correo/);
     assert.throws(() => validateConsultation({ ...input, whatsapp: "" }, "2026-01-01"), /WhatsApp/);
     const request = (body: unknown, origin = "https://example.test") => new Request("https://example.test/api/consultas", { method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify(body) });
     assert.equal((await POST(request(input, "https://evil.test"))).status, 403);
     assert.equal((await POST(request({ ...input, website: "bot" }))).status, 400);
-    assert.equal((await POST(request({ ...input, email: "" }))).status, 400);
+    assert.equal((await POST(request({ ...input, email: "nombre@" }))).status, 400);
     assert.equal((await POST(request({ ...input, name: "Ana" }))).status, 400);
     assert.equal((await POST(request({ ...input, whatsapp: "" }))).status, 400);
     assert.equal(db.sql.prepare("SELECT count(*) AS n FROM consultation_requests").get()!.n, 0);
@@ -123,11 +123,13 @@ test("consultations survive Sheets errors; retries preserve a single row and man
     env.DB = fresh as unknown as D1Database;
     sheet.splice(1);
     try {
-      const firstResponse = await POST(request({ ...input, idempotencyKey: crypto.randomUUID() }));
+      const firstResponse = await POST(request({ ...input, email: undefined, idempotencyKey: crypto.randomUUID() }));
       assert.equal(firstResponse.status, 201);
       await drain();
       assert.equal(fresh.sql.prepare("SELECT id FROM consultation_requests").get()!.id, 1);
       assert.equal(sheet[1][0], "IK0001");
+      assert.equal(sheet[1][4], "");
+      assert.equal(fresh.sql.prepare("SELECT email FROM consultation_requests").get()!.email, null);
       assert.equal(fresh.sql.prepare("SELECT row_number FROM consultation_sheet_rows").get()!.row_number, 6);
     } finally { fresh.sql.close(); env.DB = db as unknown as D1Database; }
   } finally {

@@ -22,7 +22,7 @@ export default function Terminos() {
         <p>Consultar el calendario, completar el formulario o enviar un mensaje <strong>no bloquea por sí solo una fecha</strong>. La disponibilidad será confirmada expresamente por Inolvidable Kids.</p>
       </section>
       <section><h2>4. ¿Cómo funciona la consulta web?</h2>
-        <p>Para solicitar disponibilidad, una persona adulta debe indicar su nombre y apellido, número de WhatsApp, correo electrónico, juegos elegidos, fecha, hora, duración y ubicación exacta del evento. Al enviarlo, el sistema genera un código de consulta que permite localizar la solicitud y continuar la atención por WhatsApp.</p>
+        <p>Para solicitar disponibilidad, una persona adulta debe indicar su nombre y apellido, número de WhatsApp, juegos elegidos, fecha, hora, duración y ubicación exacta del evento. El correo electrónico es opcional. Al enviarlo, el sistema genera un código de consulta que permite localizar la solicitud y continuar la atención por WhatsApp.</p>
         <p>El formulario es una solicitud de información y presupuesto: <strong>no constituye por sí solo una reserva, una aceptación del precio ni una contratación</strong>. La información ingresada debe ser correcta y corresponder a la persona que realiza la consulta o contar con su autorización.</p>
         <p>El uso de los datos se rige por la <a href="/politica-de-privacidad">Política de privacidad</a>. La opción de recibir novedades y promociones es voluntaria, puede dejarse sin marcar y puede revocarse en cualquier momento.</p>
       </section>

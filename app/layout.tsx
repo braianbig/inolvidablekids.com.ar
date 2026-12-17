@@ -9,11 +9,6 @@ export const metadata: Metadata = {
     address: false,
     email: false,
   },
-  icons: {
-    icon: { url: "/inolvidable-kids-icon.png", type: "image/png", sizes: "192x192" },
-    shortcut: "/inolvidable-kids-icon.png",
-    apple: "/inolvidable-kids-icon.png",
-  },
 };
 
 export default function RootLayout({
@@ -23,7 +18,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-AR">
-      <head><meta name="color-scheme" content="only light" /></head>
+      <head>
+        <meta name="color-scheme" content="only light" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/inolvidable-kids-icon.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/inolvidable-kids-icon.png" />
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-brand.svg" />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

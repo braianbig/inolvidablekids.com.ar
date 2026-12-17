@@ -1,3 +1,4 @@
+import { verifyTurnstile } from "@/lib/server/turnstile";
 import { env, waitUntil } from "cloudflare:workers";
 import { validateConsultation } from "@/lib/consultation";
 import { allowConsultation, nextConsultationCode, ensureConsultationSchema, receiptFromRow, type ConsultationRow } from "@/lib/server/consultation-db";
@@ -11,15 +12,19 @@ export async function POST(request: Request) {
   if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({ error: "Formato de consulta no válido." }, 415);
   if (Number(request.headers.get("Content-Length")) > 12000) return json({ error: "La consulta es demasiado extensa." }, 413);
   let input;
+  let token: unknown;
   try {
     const raw = await request.text();
     if (raw.length > 12000) return json({ error: "La consulta es demasiado extensa." }, 413);
     const body = JSON.parse(raw);
     if (body?.website) return json({ error: "No pudimos recibir la consulta." }, 400);
     input = validateConsultation(body);
+    token = body.turnstileToken;
   } catch (error) {
     return json({ error: error instanceof SyntaxError ? "Revisá los datos de tu consulta." : error instanceof Error ? error.message : "Revisá los datos de tu consulta." }, 400);
   }
+  const denied = await verifyTurnstile(request, token, "consulta");
+  if (denied) return denied;
   try {
     const db = env.DB;
     if (!db) throw new Error("Missing database");

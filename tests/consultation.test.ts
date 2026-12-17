@@ -37,9 +37,16 @@ test("consultations survive Sheets errors; retries preserve a single row and man
   const sheet: (string | number)[][] = [header, ["001", "", "Existing manual customer", "", "", "", "", "", "", "", "Contactada", "", "", "", "Keep these notes"]];
   let writeMode = "fail";
   let writes = 0;
+  Object.assign(env, { TURNSTILE_SECRET_KEY: "local-mock" });
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = String(input);
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      const params = new URLSearchParams(String(init?.body));
+      assert.equal(params.get("secret"), "local-mock");
+      const token = params.get("response");
+      return Response.json({ success: token !== "invalid", hostname: token === "wrong-host" ? "other.test" : "example.test", action: token === "wrong-action" ? "baja" : "consulta" });
+    }
     if (url === "https://oauth2.googleapis.com/token") {
       const assertion = (init?.body as URLSearchParams).get("assertion")!;
       const [head, claims, signature] = assertion.split(".");
@@ -74,12 +81,16 @@ test("consultations survive Sheets errors; retries preserve a single row and man
     assert.equal(validateConsultation({ ...input, email: " " }, "2026-01-01").email, "");
     assert.throws(() => validateConsultation({ ...input, email: "nombre@" }, "2026-01-01"), /correo/);
     assert.throws(() => validateConsultation({ ...input, whatsapp: "" }, "2026-01-01"), /WhatsApp/);
-    const request = (body: unknown, origin = "https://example.test") => new Request("https://example.test/api/consultas", { method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify(body) });
+    const request = (body: unknown, origin = "https://example.test") => new Request("https://example.test/api/consultas", { method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: JSON.stringify({ turnstileToken: "valid", ...body as object }) });
     assert.equal((await POST(request(input, "https://evil.test"))).status, 403);
     assert.equal((await POST(request({ ...input, website: "bot" }))).status, 400);
     assert.equal((await POST(request({ ...input, email: "nombre@" }))).status, 400);
     assert.equal((await POST(request({ ...input, name: "Ana" }))).status, 400);
     assert.equal((await POST(request({ ...input, whatsapp: "" }))).status, 400);
+    assert.equal(db.sql.prepare("SELECT count(*) AS n FROM consultation_requests").get()!.n, 0);
+    for (const turnstileToken of ["", "invalid", "wrong-host", "wrong-action", "x".repeat(2049)]) {
+      assert.equal((await POST(request({ ...input, turnstileToken }))).status, 403);
+    }
     assert.equal(db.sql.prepare("SELECT count(*) AS n FROM consultation_requests").get()!.n, 0);
     const response = await POST(request(input));
     assert.equal(response.status, 201);

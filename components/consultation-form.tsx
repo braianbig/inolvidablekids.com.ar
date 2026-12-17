@@ -1,5 +1,6 @@
 "use client";
 
+import { Turnstile } from "@/components/turnstile";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
@@ -50,6 +51,8 @@ export function ConsultationForm({ standalone = false }: { standalone?: boolean 
   const [submitError, setSubmitError] = useState("");
   const [savedCode, setSavedCode] = useState("");
   const [minimumDate, setMinimumDate] = useState("");
+  const [token, setToken] = useState("");
+  const [verification, setVerification] = useState(0);
   const submissionRef = useRef(false);
   const draftIdRef = useRef("");
   useEffect(() => { setMinimumDate(argentinaToday()); }, []);
@@ -248,6 +251,7 @@ export function ConsultationForm({ standalone = false }: { standalone?: boolean 
       document.getElementById("mapa-evento")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (!token) { setSubmitError("Esperá la verificación de seguridad o volvé a intentarlo."); return; }
     submissionRef.current = true;
     setIsSubmitting(true);
     try {
@@ -263,7 +267,7 @@ export function ConsultationForm({ standalone = false }: { standalone?: boolean 
       });
       const response = await fetch("/api/consultas", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, website }), signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ ...input, website, turnstileToken: token }), signal: AbortSignal.timeout(20000),
       });
       const result = await response.json() as { receipt?: ConsultationReceipt; error?: string; resetDraft?: boolean };
       if (!response.ok || !result.receipt) {
@@ -282,6 +286,8 @@ export function ConsultationForm({ standalone = false }: { standalone?: boolean 
       window.location.assign(`/solicitud-enviada?codigo=${encodeURIComponent(result.receipt.code)}`);
     } catch (error) {
       setSubmitError(error instanceof DOMException ? "No pudimos confirmar la respuesta. Intentá otra vez: conservaremos el mismo código si ya se guardó." : error instanceof Error ? error.message : "No pudimos guardar tu consulta. Intentá nuevamente.");
+      setToken("");
+      setVerification(n => n + 1);
       submissionRef.current = false;
       setIsSubmitting(false);
     }
@@ -357,6 +363,7 @@ export function ConsultationForm({ standalone = false }: { standalone?: boolean 
           <p>Usaremos tus datos para registrar y responder esta consulta, según nuestra política de privacidad.</p>
           <label><input id="marketing-consent" type="checkbox" checked={marketingConsent} aria-invalid={consentError} onChange={event => { setMarketingConsent(event.target.checked); if (event.target.checked) setConsentError(false); }} /><span>Quiero recibir novedades y promociones de Inolvidable Kids. Luego podés darte de baja.</span></label>
         </div>
+        <Turnstile key={verification} action="consulta" onToken={setToken} />
         {submitError && <p className="consultation-error" role="alert">{submitError} <a href={PLAIN_WHATSAPP_URL} target="_blank" rel="noreferrer">Hablar por WhatsApp</a></p>}
         {savedCode ? <a className="consultation-saved" href={`/solicitud-enviada?codigo=${encodeURIComponent(savedCode)}`}>Tu consulta {savedCode} se guardó. Ver confirmación →</a> : <Button type="submit" size="lg" disabled={isSubmitting} className="whatsapp-main">{isSubmitting ? "Guardando tu consulta…" : "Enviar consulta"}</Button>}
       </form>

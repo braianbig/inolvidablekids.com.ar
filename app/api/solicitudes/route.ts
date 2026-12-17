@@ -1,3 +1,4 @@
+import { verifyTurnstile } from "@/lib/server/turnstile";
 import { getDb } from "@/db";
 import { legalRequests } from "@/db/schema";
 
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Datos inválidos." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object") return Response.json({ error: "Datos inválidos." }, { status: 400 });
   const type = body.type;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const contact = typeof body.contact === "string" ? body.contact.trim() : "";
@@ -18,6 +20,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Revisá los datos ingresados." }, { status: 400 });
   }
 
+  const denied = await verifyTurnstile(request, body.turnstileToken, type);
+  if (denied) return denied;
   try {
     const code = `IK-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     await getDb().insert(legalRequests).values({ code, type, name, contact, bookingReference, message });

@@ -3,15 +3,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Inolvidable Kids",
-  description: "¡Alquiler de peloteros, metegoles y camas elásticas para cumpleaños en tu casa o donde quieras!",
+  description: "Alquiler de peloteros, metegoles y camas elásticas para cumpleaños en tu casa o donde quieras. ¡Consultá ahora la disponibilidad para tu fecha!",
   formatDetection: {
     telephone: false,
     address: false,
     email: false,
   },
   icons: {
-    icon: "/favicon-brand.svg",
-    shortcut: "/favicon-brand.svg",
+    icon: { url: "/inolvidable-kids-icon.png", type: "image/png", sizes: "192x192" },
+    shortcut: "/inolvidable-kids-icon.png",
+    apple: "/inolvidable-kids-icon.png",
   },
 };
 

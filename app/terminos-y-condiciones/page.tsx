@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
 
-export const metadata: Metadata = { title: "Términos y condiciones | Inolvidable Kids" };
+export const metadata: Metadata = {
+  title: "Términos y condiciones (Inolvidable Kids)",
+  description: "Conocé cómo reservar, pagar, cambiar la fecha o cancelar el alquiler de juegos. Inolvidable Kids es una marca registrada ante el INPI.",
+};
 
 export default function Terminos() {
   return <LegalShell title="Términos y condiciones">
     <article className="legal-card legal-article">
-      <p className="legal-updated">Última actualización: 5 de noviembre de 2026</p>
+      <p className="legal-updated">Última actualización: 17 de diciembre de 2026</p>
       <section><h2>1. ¿Quién presta el servicio?</h2>
-        <p>Inolvidable Kids es una marca cuya solicitud de registro se encuentra en trámite ante el <strong>Instituto Nacional de la Propiedad Industrial (INPI)</strong>. El servicio es prestado por <strong>Braian Omar Bigalke</strong>, CUIT <strong>20-45390506-4</strong>, con domicilio en <strong>Avenida Uruguay, Lote 23° Secc. 3°, Colonia Alberdi, Misiones, Argentina</strong>.</p>
+        <p>Inolvidable Kids es una marca registrada ante el <strong>Instituto Nacional de la Propiedad Industrial (INPI)</strong> por resolución n.º 4009229. El servicio es prestado por <strong>Braian Omar Bigalke</strong>, CUIT <strong>20-45390506-4</strong>, con domicilio en <strong>Avenida Uruguay, Lote 23° Secc. 3°, Colonia Alberdi, Misiones, Argentina</strong>.</p>
         <p>Para consultas, cambios, cancelaciones o reclamos, podés escribir a <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=inolvidablekids%40gmail.com" target="_blank" rel="noopener noreferrer">inolvidablekids@gmail.com</a> o comunicarte al <a href="tel:+543755639300">3755639300</a>. El área responsable es atención al cliente de Inolvidable Kids. Atendemos de lunes a viernes, de 8:00 a 18:00 (hora de Argentina); sábados y domingos, por cita previa. Las solicitudes mediante los formularios del sitio pueden enviarse en cualquier momento.</p>
       </section>
       <section><h2>2. ¿Qué juegos alquilamos?</h2>

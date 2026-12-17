@@ -25,6 +25,13 @@ function SparkleButtonLabel({ children }: { children: string }) {
 export default function Home() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Inolvidable Kids",
+        url: "https://www.inolvidablekids.com.ar/",
+        logo: "https://www.inolvidablekids.com.ar/inolvidable-kids-icon.png",
+      }) }} />
       <header className="site-header">
         <a className="brand" href="#inicio" aria-label="Inolvidable Kids, inicio">
           <img src="/inolvidable-icon.png" alt="" className="brand-icon" />

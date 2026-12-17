@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
 
-export const metadata: Metadata = { title: "Política de privacidad | Inolvidable Kids" };
+export const metadata: Metadata = {
+  title: "Política de privacidad (Inolvidable Kids)",
+  description: "Cuidamos tus datos. Conocé cómo los usamos y cómo pedir su corrección o eliminación. Inolvidable Kids es una marca registrada ante el INPI.",
+};
 
 export default function Privacidad() {
   return <LegalShell title="Política de privacidad">
     <article className="legal-card legal-article">
-      <p className="legal-updated">Última actualización: 5 de noviembre de 2026</p>
+      <p className="legal-updated">Última actualización: 17 de diciembre de 2026</p>
       <section><h2>1. Responsable de los datos</h2>
         <p>El responsable de la base y del tratamiento de los datos personales es <strong>Braian Omar Bigalke</strong>, titular de <strong>Inolvidable Kids</strong>, CUIT <strong>20-45390506-4</strong>, con domicilio en <strong>Avenida Uruguay, Lote 23° Secc. 3°, Colonia Alberdi, Misiones, Argentina</strong>.</p>
-        <p>Inolvidable Kids es una marca cuya solicitud de registro se encuentra en trámite ante el <strong>Instituto Nacional de la Propiedad Industrial (INPI)</strong>.</p>
+        <p>Inolvidable Kids es una marca registrada ante el <strong>Instituto Nacional de la Propiedad Industrial (INPI)</strong> por resolución n.º 4009229.</p>
         <p>Para consultas de privacidad o para ejercer tus derechos, podés escribir a <a href="mailto:inolvidablekids@gmail.com">inolvidablekids@gmail.com</a> o comunicarte por WhatsApp al <a href="tel:+543755639300">3755639300</a>.</p>
       </section>
       <section><h2>2. Datos que recopilamos</h2>
